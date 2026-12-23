@@ -24,8 +24,11 @@ export type AgendaEntry = {
   type: EntryType
   reference: string
   client: string
+  vendor?: string
   origin: string
   destination: string
+  destLat?: number
+  destLng?: number
   driver: string
   vehicle: string
   notes: string

@@ -1,4 +1,4 @@
-import { MapPin, Trash2, Truck, UserRound } from 'lucide-react'
+import { Briefcase, MapPin, Trash2, Truck, UserRound } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import {
@@ -62,6 +62,12 @@ export function AgendaEntryCard({ entry, onStatusChange, onDelete }: AgendaEntry
             <Truck className="size-4 shrink-0" aria-hidden="true" />
             {entry.vehicle}
           </span>
+          {entry.vendor && (
+            <span className="inline-flex items-center gap-1.5">
+              <Briefcase className="size-4 shrink-0" aria-hidden="true" />
+              {entry.vendor}
+            </span>
+          )}
         </div>
 
         {entry.notes && <p className="rounded-md bg-muted px-3 py-2 text-sm text-foreground">{entry.notes}</p>}

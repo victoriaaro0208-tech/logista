@@ -16,7 +16,7 @@ export async function fetchEntries(): Promise<AgendaEntry[]> {
   return body.entries
 }
 
-export async function createEntry(fields: Record<string, string>): Promise<void> {
+export async function createEntry(fields: Record<string, string | number | undefined>): Promise<void> {
   const response = await fetch(AGENDA_ENDPOINT, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

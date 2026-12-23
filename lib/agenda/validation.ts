@@ -1,6 +1,6 @@
 import { isEntryType, type EntryType, type NewAgendaEntry } from './types'
 
-type TextField = Exclude<keyof NewAgendaEntry, 'date' | 'time' | 'type'>
+type TextField = Exclude<keyof NewAgendaEntry, 'date' | 'time' | 'type' | 'destLat' | 'destLng'>
 
 type TextFieldRule = {
   key: TextField
@@ -17,6 +17,7 @@ const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/
 const TEXT_FIELD_RULES: TextFieldRule[] = [
   { key: 'reference', label: 'La referencia', maxLength: 30 },
   { key: 'client', label: 'El cliente', maxLength: 120 },
+  { key: 'vendor', label: 'El vendedor', maxLength: 80, optional: true },
   { key: 'origin', label: 'El origen', maxLength: 160 },
   { key: 'destination', label: 'El destino', maxLength: 160 },
   { key: 'driver', label: 'El conductor', maxLength: 80 },
@@ -25,6 +26,13 @@ const TEXT_FIELD_RULES: TextFieldRule[] = [
 ]
 
 const fail = (error: string): ParseResult => ({ ok: false, error })
+
+function parseOptionalCoord(raw: unknown, min: number, max: number): number | undefined | null {
+  if (raw === undefined || raw === null || raw === '') return undefined
+  const num = typeof raw === 'number' ? raw : Number(raw)
+  if (!Number.isFinite(num) || num < min || num > max) return null
+  return num
+}
 
 export function parseNewEntry(input: unknown): ParseResult {
   if (typeof input !== 'object' || input === null) {
@@ -49,5 +57,28 @@ export function parseNewEntry(input: unknown): ParseResult {
     text[rule.key] = value
   }
 
-  return { ok: true, data: { date, time, type: type as EntryType, ...text } }
+  const destLat = parseOptionalCoord(record.destLat, -90, 90)
+  const destLng = parseOptionalCoord(record.destLng, -180, 180)
+  if (destLat === null || destLng === null) {
+    return fail('Las coordenadas de destino no son válidas')
+  }
+
+  return {
+    ok: true,
+    data: {
+      date,
+      time,
+      type: type as EntryType,
+      reference: text.reference,
+      client: text.client,
+      vendor: text.vendor || undefined,
+      origin: text.origin,
+      destination: text.destination,
+      destLat,
+      destLng,
+      driver: text.driver,
+      vehicle: text.vehicle,
+      notes: text.notes,
+    },
+  }
 }
